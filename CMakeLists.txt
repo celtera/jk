@@ -52,3 +52,12 @@ target_link_libraries(jq_suite PRIVATE jk)
 add_executable(robustness tests/robustness.cpp)
 target_link_libraries(robustness PRIVATE jk)
 add_test(NAME robustness COMMAND robustness)
+
+# The std::pmr stand-in used on Apple targets below macOS 14 / iOS 17, forced
+# on so that it is exercised everywhere. A whole jk of its own: the fallback
+# must not be mixed with objects built against std::pmr.
+add_executable(pmr_fallback tests/pmr_fallback.cpp src/parser.cpp)
+target_compile_features(pmr_fallback PRIVATE cxx_std_20)
+target_compile_definitions(pmr_fallback PRIVATE JK_HAS_STD_PMR=0)
+target_include_directories(pmr_fallback PRIVATE include "${SMALLFUN_INCLUDE_DIR}")
+add_test(NAME pmr_fallback COMMAND pmr_fallback)
